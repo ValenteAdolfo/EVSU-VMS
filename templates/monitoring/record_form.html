@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<form method="post" class="page-card" id="record-form">{% csrf_token %}
+  <div class="modal-header"><h2>{% if is_edit %}Edit tally record{% else %}Record vehicle tally{% endif %}</h2></div>
+  <div class="modal-body">
+    {{ form.non_field_errors }}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label for="{{ form.date.id_for_label }}">Date</label>{{ form.date }}{{ form.date.errors }}</div>
+      <div class="field"><label for="{{ form.period.id_for_label }}">Period</label>{{ form.period }}{{ form.period.errors }}</div>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">Vehicle counts</div>
+    {% for t in types %}{% for f in form %}{% if f.name == t.field %}
+    <div class="counter-row" data-co2="{{ t.co2 }}">
+      <div style="background:{{ t.color }}22;width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">{{ t.icon }}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">{{ t.name }}</div><div style="font-size:10px;color:var(--text3)">{{ t.co2 }}g CO2 per vehicle</div>{{ f.errors }}</div>
+      <button class="count-btn" type="button" data-delta="-1" aria-label="Decrease">−</button>{{ f }}<button class="count-btn" type="button" data-delta="1" aria-label="Increase">+</button>
+    </div>{% endif %}{% endfor %}{% endfor %}
+    <div class="co2-preview"><i class="ti ti-leaf"></i><span id="msummary">0 vehicles · 0 g CO2</span></div>
+  </div>
+  <div class="modal-footer"><a class="btn btn-outline" href="{% url 'monitoring:log' %}">Cancel</a>
+    <button class="btn btn-primary" type="submit"><i class="ti ti-check"></i> {% if is_edit %}Update{% else %}Save{% endif %} record</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/record_form.js' %}"></script>{% endblock %}

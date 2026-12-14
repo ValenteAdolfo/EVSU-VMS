@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Roles · EVSU VMS{% endblock %}
+{% block content %}
+<div class="info-banner"><i class="ti ti-shield-lock"></i> Each account has exactly one role. Tick the privileges every role should hold. The Administrator role is locked to full access.</div>
+<div class="tally-wrap" style="padding:16px;margin-bottom:16px">
+  <h3 style="font-size:14px;margin-bottom:8px"><span class="badge admin">Administrator</span> &nbsp;locked</h3>
+  <p style="font-size:13px;color:var(--text2)">{{ admin_privileges|join:" · " }}</p>
+</div>
+{% for role, label, form in rows %}
+<form method="post" class="tally-wrap" style="padding:16px">{% csrf_token %}
+  <input type="hidden" name="role" value="{{ role }}">
+  <h3 style="font-size:14px;margin-bottom:10px"><span class="badge {{ role }}">{{ label }}</span></h3>
+  <div class="perm-grid">{% for cb in form.permissions %}<label>{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}</div>
+  {{ form.permissions.errors }}
+  <div style="margin-top:12px"><button class="btn btn-primary" type="submit"><i class="ti ti-check"></i> Save {{ label }} privileges</button></div>
+</form><div style="height:16px"></div>
+{% endfor %}
+{% endblock %}

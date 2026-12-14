@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load vms_tags %}
+{% block content %}
+<div class="tally-wrap">
+  <div class="tally-header">
+    <h3><i class="ti ti-clipboard-list" style="color:var(--blue)"></i> Entry Log</h3>
+    <form method="get" id="date-filter"><select name="date" id="date-select" aria-label="Filter by date">
+      <option value="">All dates</option>
+      {% for value, label in date_options %}<option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></form>
+    {% if perms.monitoring.export_report %}<a class="btn btn-pdf" href="{% url 'monitoring:report' %}" target="_blank" rel="noopener"><i class="ti ti-file-type-pdf"></i> Export PDF</a>{% endif %}
+    {% if perms.monitoring.add_tallyrecord %}<a class="btn btn-primary" href="{% url 'monitoring:record_create' %}"><i class="ti ti-plus"></i> Record tally</a>{% endif %}
+  </div>
+  {% if not days %}<div class="empty"><i class="ti ti-clipboard-off"></i>No records found.</div>{% else %}
+  <div style="overflow-x:auto"><table class="tally-table">
+    <thead>
+      <tr><th class="left" style="width:90px">Date</th><th class="left" style="width:150px">Period</th>
+        {% for t in types %}<th style="width:46px">{{ t.icon }}</th>{% endfor %}
+        <th style="width:52px">Total</th><th style="width:80px">CO2</th><th style="width:80px"></th></tr>
+      <tr><th class="left"></th><th class="left"></th>
+        {% for t in types %}<th style="font-size:9px;padding-top:0;padding-bottom:6px;color:{{ t.color }}">{{ t.short }}</th>{% endfor %}
+        <th></th><th></th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for d in days %}
+      <tr><td colspan="{{ types|length|add:4 }}" class="left" style="background:var(--surface2);font-size:11px;font-weight:700;color:var(--text2);padding:6px 14px">{{ d.label }} — {{ d.vehicles }} vehicles · {{ d.co2|co2 }}</td></tr>
+      {% for r in d.records %}<tr>
+        <td class="left" style="font-size:11px;color:var(--text2);white-space:nowrap">{{ r.date|date:"D, M j" }}</td>
+        <td class="left"><span class="period-pill">{{ r.period }}</span></td>
+        {% for t, n in r.cells %}<td style="font-weight:{% if n %}700{% else %}400{% endif %};color:{% if n %}{{ t.color }}{% else %}var(--text3){% endif %}">{{ n }}</td>{% endfor %}
+        <td style="font-weight:700">{{ r.total_vehicles }}</td>
+        <td><span class="co2-pill"><i class="ti ti-leaf"></i>{{ r.co2_grams|co2 }}</span></td>
+        <td style="white-space:nowrap">
+          {% if perms.monitoring.change_tallyrecord %}<a class="btn btn-outline btn-sm" href="{% url 'monitoring:record_edit' r.pk %}" aria-label="Edit"><i class="ti ti-edit"></i></a>{% endif %}
+          {% if perms.monitoring.delete_tallyrecord %}<form class="inline-form js-confirm" method="post" action="{% url 'monitoring:record_delete' r.pk %}" data-confirm="Delete this record?">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit" aria-label="Delete"><i class="ti ti-trash"></i></button></form>{% endif %}
+        </td></tr>{% endfor %}
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td class="left" colspan="2" style="font-size:12px;color:var(--text2)">Totals</td>
+      {% for t, n in col_totals %}<td style="color:{{ t.color }}">{{ n }}</td>{% endfor %}
+      <td>{{ grand_v }}</td><td><span class="co2-pill"><i class="ti ti-leaf"></i>{{ grand_co2|co2 }}</span></td><td></td></tr></tfoot>
+  </table></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/log.js' %}"></script>{% endblock %}

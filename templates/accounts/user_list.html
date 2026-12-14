@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Users · EVSU VMS{% endblock %}
+{% block content %}
+<div class="tally-wrap">
+  <div class="tally-header"><h3><i class="ti ti-users" style="color:var(--blue)"></i> User accounts</h3>
+    <a class="btn btn-primary" href="{% url 'accounts:user_create' %}"><i class="ti ti-plus"></i> New user</a></div>
+  <div style="overflow-x:auto"><table class="tally-table" style="table-layout:auto">
+    <thead><tr><th class="left">Username</th><th class="left">Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+    <tbody>{% for u in users %}<tr>
+      <td class="left" style="font-weight:600">{{ u.username }}</td>
+      <td class="left">{{ u.email|default:"—" }}</td>
+      <td><span class="badge {{ u.role }}">{{ u.role_label }}</span></td>
+      <td>{% if u.is_active %}<span class="badge viewer" style="background:var(--green-light);color:var(--green-dark)">Active</span>{% else %}<span class="badge off">Inactive</span>{% endif %}</td>
+      <td style="font-size:12px">{{ u.last_login|date:"M d, Y H:i"|default:"never" }}</td>
+      <td style="white-space:nowrap">
+        <a class="btn btn-outline btn-sm" href="{% url 'accounts:user_edit' u.pk %}"><i class="ti ti-edit"></i></a>
+        {% if u.pk != request.user.pk %}
+        <form class="inline-form" method="post" action="{% url 'accounts:user_toggle' u.pk %}">{% csrf_token %}
+          <button class="btn btn-outline btn-sm" type="submit" title="Activate / deactivate"><i class="ti ti-power"></i></button></form>
+        {% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

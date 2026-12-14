@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}User · EVSU VMS{% endblock %}
+{% block content %}
+<form method="post" class="page-card">{% csrf_token %}
+  <div class="modal-header"><h2>{% if object %}Edit {{ object.username }}{% else %}New user{% endif %}</h2></div>
+  <div class="modal-body">
+    {{ form.non_field_errors }}
+    {% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% if f.help_text %}<span class="helptext">{{ f.help_text|safe }}</span>{% endif %}{{ f.errors }}</div>{% endfor %}
+  </div>
+  <div class="modal-footer"><a class="btn btn-outline" href="{% url 'accounts:user_list' %}">Cancel</a><button class="btn btn-primary" type="submit"><i class="ti ti-check"></i> Save</button></div>
+</form>
+{% endblock %}
