@@ -59,6 +59,7 @@ class TallyRecord(models.Model):
 
     class Meta:
         ordering = ["date", "start_time", "id"]
+        indexes = [models.Index(fields=["date", "start_time"], name="tally_date_start_idx")]
         permissions = [("export_report", "Can export dashboard and tally PDF reports")]
 
     def __str__(self):
