@@ -66,4 +66,4 @@ def daily_totals_raw(date_from, date_to):
            f"ORDER BY {connection.ops.quote_name('date')}")
     with connection.cursor() as cur:
         cur.execute(sql, [date_from, date_to])
-        return cur.fetchall()
+        return list(cur.fetchall())
